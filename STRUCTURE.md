@@ -6,16 +6,15 @@
 
 To preserve the existing Expo SDK 58 configuration and avoid duplicate folders or conflicting routes, the scaffold applies these intentional adaptations:
 
-1. **`src/app/` instead of root `app/`**: This Expo template uses `src/app/` for Expo Router file-based routing (containing existing `_layout.tsx`, `index.tsx`, and `explore.tsx`). All planned routes live under `src/app/` so Expo Router does not encounter conflicting route roots.
-2. **Project-root `assets/` instead of `src/assets/`**: `app.json` and `tsconfig.json` (`"@/assets/*": ["./assets/*"]`) already resolve assets from the project-root `assets/` directory. `icons/`, `illustrations/`, and `fonts/` were added alongside existing `images/` and `expo.icon/` to prevent duplicate asset directories.
-3. **Preserved starter files**: Existing Expo starter files in `src/app/`, `src/components/`, `src/constants/theme.ts`, `src/hooks/`, `scripts/`, `README.md`, and configuration files remain untouched.
+1. **`src/app/` instead of root `app/`**: This Expo template uses `src/app/` for Expo Router file-based routing. All planned routes live under `src/app/` so Expo Router does not encounter conflicting route roots.
+2. **Project-root `assets/` instead of `src/assets/`**: `app.json` and `tsconfig.json` (`"@/assets/*": ["./assets/*"]`) already resolve assets from the project-root `assets/` directory. `icons/`, `illustrations/`, and `fonts/` were added alongside `images/` and `expo.icon/` to prevent duplicate asset directories.
 
 ## Directory Responsibilities
 
 | Directory | Responsibility |
 | --- | --- |
 | `src/app/` | Expo Router file-based navigation routes, route groups (`(onboarding)`, `(tabs)`), layouts (`_layout.tsx`), and screen entry points. |
-| `src/components/` | Reusable UI building blocks grouped by domain (`common`, `navigation`, `forms`, `expenses`, `analytics`, `budgets`, `categories`, `bills`, `settings`) plus preserved starter components. |
+| `src/components/` | Reusable UI building blocks grouped by domain (`common`, `navigation`, `forms`, `expenses`, `analytics`, `budgets`, `categories`, `bills`, `settings`). |
 | `src/features/` | Feature-sliced modules encapsulating screen-level composition and domain workflows (`onboarding`, `profile`, `expenses`, `history`, `analytics`, `budgets`, `categories`, `bills`, `settings`, `data-management`). |
 | `src/database/` | Local SQLite initialization, connection management, schema definitions, `migrations/`, and `seed/` data. |
 | `src/repositories/` | Data-access layer isolating SQLite queries and persistence operations per entity (`profile`, `expense`, `category`, `budget`, `bill`, `settings`). |
@@ -24,13 +23,12 @@ To preserve the existing Expo SDK 58 configuration and avoid duplicate folders o
 | `src/hooks/` | Custom React hooks bridging UI components with stores, services, forms, and theme state. |
 | `src/context/` | Top-level React Context providers (`AppProvider`, `ThemeProvider`, `DatabaseProvider`). |
 | `src/theme/` | Design tokens and light/dark theme definitions (`colors`, `light`, `dark`, `typography`, `spacing`, `radius`, `shadows`). |
-| `src/constants/` | Static application constants (`categories`, `navigation`, `app`, `storage`, and existing starter `theme.ts`). |
+| `src/constants/` | Static application constants (`categories`, `navigation`, `app`, `storage`). |
 | `src/types/` | Shared TypeScript interfaces and type definitions (`profile`, `expense`, `category`, `budget`, `bill`, `settings`, `navigation`). |
 | `src/utils/` | Pure helper utilities (`currency`, `date`, `validation`, `calculations`, `formatters`, `identifiers`). |
 | `assets/` | Static bundled media (`images/`, `expo.icon/`, `icons/`, `illustrations/`, `fonts/`). |
 | `tests/` | Automated test suites organized into `unit/`, `components/`, `features/`, `integration/`, and `fixtures/`. |
 | `docs/` | Project documentation (`SRS.md`, `DESIGN.md`, `STRUCTURE.md`, `DATABASE.md`, `NAVIGATION.md`, `TESTING.md`, `CONTRIBUTING.md`). |
-| `scripts/` | Project maintenance scripts (`reset-project.js`). |
 | `.github/workflows/` | CI/CD workflow definitions at the repository root. |
 
 ## Actual Project Tree
@@ -56,27 +54,12 @@ KudiLens/
 │   ├── illustrations/
 │   │   └── .gitkeep
 │   └── images/
-│       ├── tabIcons/
-│       │   ├── explore.png
-│       │   ├── explore@2x.png
-│       │   ├── explore@3x.png
-│       │   ├── home.png
-│       │   ├── home@2x.png
-│       │   └── home@3x.png
 │       ├── android-icon-background.png
 │       ├── android-icon-foreground.png
 │       ├── android-icon-monochrome.png
-│       ├── expo-badge.png
-│       ├── expo-badge-white.png
-│       ├── expo-logo.png
 │       ├── favicon.png
 │       ├── icon.png
-│       ├── logo-glow.png
-│       ├── react-logo.png
-│       ├── react-logo@2x.png
-│       ├── react-logo@3x.png
-│       ├── splash-icon.png
-│       └── tutorial-web.png
+│       └── splash-icon.png
 ├── docs/
 │   ├── CONTRIBUTING.md
 │   ├── DATABASE.md
@@ -85,8 +68,6 @@ KudiLens/
 │   ├── SRS.md
 │   ├── STRUCTURE.md
 │   └── TESTING.md
-├── scripts/
-│   └── reset-project.js
 ├── src/
 │   ├── app/
 │   │   ├── (onboarding)/
@@ -130,7 +111,6 @@ KudiLens/
 │   │   ├── profile/
 │   │   │   └── edit.tsx
 │   │   ├── _layout.tsx
-│   │   ├── explore.tsx
 │   │   └── index.tsx
 │   ├── components/
 │   │   ├── analytics/
@@ -179,29 +159,16 @@ KudiLens/
 │   │   ├── navigation/
 │   │   │   ├── BottomTabBar.tsx
 │   │   │   └── NavigationButton.tsx
-│   │   ├── settings/
+│   │   └── settings/
 │   │   │   ├── ProfileCard.tsx
 │   │   │   ├── SettingsRow.tsx
 │   │   │   ├── SettingsSection.tsx
 │   │   │   └── ThemeSelector.tsx
-│   │   ├── ui/
-│   │   │   └── collapsible.tsx
-│   │   ├── animated-icon.module.css
-│   │   ├── animated-icon.tsx
-│   │   ├── animated-icon.web.tsx
-│   │   ├── app-tabs.tsx
-│   │   ├── app-tabs.web.tsx
-│   │   ├── external-link.tsx
-│   │   ├── hint-row.tsx
-│   │   ├── themed-text.tsx
-│   │   ├── themed-view.tsx
-│   │   └── web-badge.tsx
 │   ├── constants/
 │   │   ├── app.ts
 │   │   ├── categories.ts
 │   │   ├── navigation.ts
-│   │   ├── storage.ts
-│   │   └── theme.ts
+│   │   └── storage.ts
 │   ├── context/
 │   │   ├── AppProvider.tsx
 │   │   ├── DatabaseProvider.tsx
@@ -240,13 +207,10 @@ KudiLens/
 │   │   ├── useBills.ts
 │   │   ├── useBudgets.ts
 │   │   ├── useCategories.ts
-│   │   ├── use-color-scheme.ts
-│   │   ├── use-color-scheme.web.ts
 │   │   ├── useExpenseForm.ts
 │   │   ├── useExpenses.ts
 │   │   ├── useProfile.ts
-│   │   ├── useTheme.ts
-│   │   └── use-theme.ts
+│   │   └── useTheme.ts
 │   ├── repositories/
 │   │   ├── bill.repository.ts
 │   │   ├── budget.repository.ts
@@ -288,14 +252,13 @@ KudiLens/
 │   │   ├── navigation.types.ts
 │   │   ├── profile.types.ts
 │   │   └── settings.types.ts
-│   ├── utils/
-│   │   ├── calculations.ts
-│   │   ├── currency.ts
-│   │   ├── date.ts
-│   │   ├── formatters.ts
-│   │   ├── identifiers.ts
-│   │   └── validation.ts
-│   └── global.css
+│   └── utils/
+│       ├── calculations.ts
+│       ├── currency.ts
+│       ├── date.ts
+│       ├── formatters.ts
+│       ├── identifiers.ts
+│       └── validation.ts
 ├── tests/
 │   ├── components/
 │   │   └── .gitkeep
@@ -316,6 +279,5 @@ KudiLens/
 ├── package-lock.json
 ├── package.json
 ├── README.md
-├── STRUCTURE.md
 └── tsconfig.json
 ```
