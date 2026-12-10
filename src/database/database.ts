@@ -1,0 +1,86 @@
+import * as SQLite from 'expo-sqlite';
+
+import { MIGRATIONS } from './migrations/001_initial';
+import { DATABASE_NAME } from './schema';
+import { seedDefaultCategories } from './seed/defaultCategories';
+
+let dbInstance: SQLite.SQLiteDatabase | null = null;
+let initPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+  await db.execAsync(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (
+      version INTEGER PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    );`
+  );
+
+  const appliedRows = await db.getAllAsync<{ version: number }>(
+    'SELECT version FROM schema_migrations'
+  );
+  const applied = new Set(appliedRows.map((row) => row.version));
+
+  for (const migration of MIGRATIONS) {
+    if (!applied.has(migration.version)) {
+      await migration.up(db);
+      await db.runAsync(
+        'INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+        migration.version,
+        new Date().toISOString()
+      );
+    }
+  }
+}
+
+/**
+ * Opens and initializes the local SQLite database (idempotent across calls).
+ */
+export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
+  if (dbInstance) {
+    return dbInstance;
+  }
+
+  if (!initPromise) {
+    initPromise = (async () => {
+      const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
+      try {
+        await db.execAsync('PRAGMA journal_mode = WAL;');
+      } catch {
+        // WAL mode may be unsupported on web/in-memory; safe to continue.
+      }
+      await runMigrations(db);
+      await seedDefaultCategories(db);
+      dbInstance = db;
+      return db;
+    })().catch((error) => {
+      initPromise = null;
+      throw error;
+    });
+  }
+
+  return initPromise;
+}
+
+/**
+ * Returns the initialized SQLite database instance (initializes lazily if needed).
+ */
+export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
+  return initDatabase();
+}
+
+/**
+ * Atomically wipes all user data and re-seeds default categories (FR-SE-07).
+ */
+export async function resetDatabaseData(): Promise<void> {
+  const db = await getDatabase();
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      DELETE FROM expenses;
+      DELETE FROM recurring_bills;
+      DELETE FROM categories;
+      DELETE FROM profile;
+    `);
+    await seedDefaultCategories(db);
+  });
+}
