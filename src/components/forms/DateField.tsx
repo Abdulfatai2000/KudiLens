@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -58,7 +59,7 @@ export function DateField({
           },
         ]}
       >
-        <Text style={styles.icon}>📅</Text>
+        <Ionicons name="calendar-outline" size={18} color={theme.colors.textMuted} />
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}
@@ -67,7 +68,7 @@ export function DateField({
           {displayValue || 'Select date'}
         </Text>
         {onPress ? (
-          <Text style={[styles.chevron, { color: theme.colors.textMuted }]}>›</Text>
+          <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
         ) : null}
       </Pressable>
 
@@ -84,14 +85,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  icon: {
-    fontSize: 16,
-  },
   valueText: {
     flex: 1,
-  },
-  chevron: {
-    fontSize: 20,
-    fontWeight: '600',
   },
 });

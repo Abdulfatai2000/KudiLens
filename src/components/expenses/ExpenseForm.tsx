@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo, useState } from 'react';
 import {
   Pressable,
@@ -155,12 +156,20 @@ export function ExpenseForm({
                     },
                   ]}
                 >
-                  <Text
-                    maxFontSizeMultiplier={1.2}
-                    style={[theme.typography.keypad, { color: theme.colors.text }]}
-                  >
-                    {isBackspace ? '⌫' : key}
-                  </Text>
+                  {isBackspace ? (
+                    <Ionicons
+                      name="backspace-outline"
+                      size={22}
+                      color={theme.colors.text}
+                    />
+                  ) : (
+                    <Text
+                      maxFontSizeMultiplier={1.2}
+                      style={[theme.typography.keypad, { color: theme.colors.text }]}
+                    >
+                      {key}
+                    </Text>
+                  )}
                 </Pressable>
               );
             })}

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -11,7 +12,7 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 import type { Category } from '@/types';
 import { formatNaira } from '@/utils/currency';
-import { getCategoryGlyph } from '@/utils/formatters';
+import { getCategoryIconName } from '@/utils/formatters';
 
 export interface CategoryRowProps {
   category: Category;
@@ -22,7 +23,7 @@ export interface CategoryRowProps {
 }
 
 /**
- * Category list item for Categories & Bills screen (icon, name, edit button).
+ * Category list item for Categories & Bills screen (icon, name, edit/delete actions).
  */
 export function CategoryRow({
   category,
@@ -55,7 +56,11 @@ export function CategoryRow({
           },
         ]}
       >
-        <Text style={styles.glyph}>{getCategoryGlyph(category.icon)}</Text>
+        <Ionicons
+          name={getCategoryIconName(category.icon)}
+          size={18}
+          color={category.color}
+        />
       </View>
 
       <View style={styles.meta}>
@@ -94,7 +99,7 @@ export function CategoryRow({
               },
             ]}
           >
-            <Text style={[styles.actionGlyph, { color: theme.colors.text }]}>✎</Text>
+            <Ionicons name="pencil-outline" size={16} color={theme.colors.text} />
           </Pressable>
         ) : null}
 
@@ -112,7 +117,7 @@ export function CategoryRow({
               },
             ]}
           >
-            <Text style={[styles.actionGlyph, { color: theme.colors.dangerText }]}>✕</Text>
+            <Ionicons name="trash-outline" size={16} color={theme.colors.dangerText} />
           </Pressable>
         ) : null}
       </View>
@@ -133,9 +138,6 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 16,
   },
   meta: {
     flex: 1,
@@ -160,13 +162,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionButton: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  actionGlyph: {
-    fontSize: 15,
-    fontWeight: '700',
   },
 });

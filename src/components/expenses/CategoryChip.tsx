@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -9,7 +10,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { getCategoryGlyph } from '@/utils/formatters';
+import { getCategoryIconName } from '@/utils/formatters';
 
 export interface CategoryChipProps {
   label: string;
@@ -82,7 +83,9 @@ export function CategoryChip({
           ]}
         />
       ) : null}
-      {icon ? <Text style={styles.icon}>{getCategoryGlyph(icon)}</Text> : null}
+      {icon ? (
+        <Ionicons name={getCategoryIconName(icon)} size={14} color={textColor} />
+      ) : null}
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={1.3}
@@ -110,8 +113,5 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-  },
-  icon: {
-    fontSize: 13,
   },
 });

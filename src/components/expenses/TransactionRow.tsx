@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -12,7 +13,7 @@ import { AmountText } from '@/components/common/AmountText';
 import { useTheme } from '@/hooks/useTheme';
 import type { ExpenseWithCategory } from '@/types';
 import { formatTime } from '@/utils/date';
-import { getCategoryGlyph } from '@/utils/formatters';
+import { getCategoryIconName } from '@/utils/formatters';
 
 export interface TransactionRowProps {
   expense: ExpenseWithCategory;
@@ -24,7 +25,7 @@ export interface TransactionRowProps {
 
 /**
  * Expense list item matching docs/DESIGN.md Section 6.5:
- * [32px icon chip] Title + time (muted) ... -₦X,XXX (danger, bold).
+ * [icon chip] Title + time (muted) ... -₦X,XXX (danger, bold).
  */
 export function TransactionRow({
   expense,
@@ -67,7 +68,11 @@ export function TransactionRow({
           },
         ]}
       >
-        <Text style={styles.glyph}>{getCategoryGlyph(expense.category?.icon)}</Text>
+        <Ionicons
+          name={getCategoryIconName(expense.category?.icon)}
+          size={18}
+          color={expense.category?.color ?? theme.colors.text}
+        />
       </View>
 
       <View style={styles.meta}>
@@ -108,13 +113,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   iconChip: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 16,
   },
   meta: {
     flex: 1,

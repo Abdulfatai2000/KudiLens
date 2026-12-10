@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -11,7 +12,7 @@ import {
 import { AmountText } from '@/components/common/AmountText';
 import { useTheme } from '@/hooks/useTheme';
 import type { RecurringBill } from '@/types';
-import { formatFrequencyLabel, getCategoryGlyph } from '@/utils/formatters';
+import { formatFrequencyLabel, getCategoryIconName } from '@/utils/formatters';
 
 export interface BillRowProps {
   bill: RecurringBill;
@@ -55,7 +56,11 @@ export function BillRow({
           { backgroundColor: theme.colors.soft, borderRadius: theme.radius.sm },
         ]}
       >
-        <Text style={styles.glyph}>{getCategoryGlyph(bill.category?.icon ?? 'bolt')}</Text>
+        <Ionicons
+          name={getCategoryIconName(bill.category?.icon ?? 'bolt')}
+          size={18}
+          color={bill.category?.color ?? theme.colors.text}
+        />
       </View>
 
       <View style={styles.meta}>
@@ -92,7 +97,11 @@ export function BillRow({
             },
           ]}
         >
-          <Text style={styles.bellGlyph}>{bill.remind ? '🔔' : '🔕'}</Text>
+          <Ionicons
+            name={bill.remind ? 'notifications' : 'notifications-off-outline'}
+            size={18}
+            color={bill.remind ? theme.colors.primary : theme.colors.textMuted}
+          />
         </Pressable>
       ) : null}
     </Pressable>
@@ -112,9 +121,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  glyph: {
-    fontSize: 16,
-  },
   meta: {
     flex: 1,
     gap: 2,
@@ -132,8 +138,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  bellGlyph: {
-    fontSize: 16,
   },
 });

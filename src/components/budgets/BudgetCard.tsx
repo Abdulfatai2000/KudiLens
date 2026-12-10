@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -5,7 +6,7 @@ import { SummaryCard } from '@/components/common/SummaryCard';
 import { useTheme } from '@/hooks/useTheme';
 import { calculateBudgetPercentage, clampPercentage, getBudgetStatusLevel } from '@/utils/calculations';
 import { formatNaira } from '@/utils/currency';
-import { formatPercentage, getCategoryGlyph } from '@/utils/formatters';
+import { formatPercentage, getCategoryIconName } from '@/utils/formatters';
 import { BudgetProgressBar } from './BudgetProgressBar';
 import { BudgetStatus } from './BudgetStatus';
 
@@ -50,7 +51,11 @@ export function BudgetCard({
                 { backgroundColor: theme.colors.soft, borderRadius: theme.radius.sm },
               ]}
             >
-              <Text style={styles.glyph}>{getCategoryGlyph(icon)}</Text>
+              <Ionicons
+                name={getCategoryIconName(icon)}
+                size={16}
+                color={accentColor ?? theme.colors.text}
+              />
             </View>
           ) : null}
           <Text
@@ -122,13 +127,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconChip: {
-    width: 28,
-    height: 28,
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 14,
   },
   pctText: {
     fontWeight: '700',

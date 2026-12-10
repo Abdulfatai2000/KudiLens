@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -64,7 +65,7 @@ export function ProfileCard({
         </View>
 
         {onPress ? (
-          <Text style={[styles.chevron, { color: theme.colors.textMuted }]}>›</Text>
+          <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
         ) : null}
       </View>
     </SummaryCard>
@@ -93,9 +94,5 @@ const styles = StyleSheet.create({
   },
   limitText: {
     fontVariant: ['tabular-nums'],
-  },
-  chevron: {
-    fontSize: 22,
-    fontWeight: '600',
   },
 });

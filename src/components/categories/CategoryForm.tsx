@@ -1,8 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
   View,
   type StyleProp,
   type ViewStyle,
@@ -16,7 +16,7 @@ import { TextField } from '@/components/forms/TextField';
 import { CUSTOM_CATEGORY_COLORS } from '@/constants/categories';
 import { useTheme } from '@/hooks/useTheme';
 import type { CategoryFormValues, CategoryIconName } from '@/types';
-import { getCategoryGlyph } from '@/utils/formatters';
+import { getCategoryIconName } from '@/utils/formatters';
 
 export interface CategoryFormProps {
   initialValues?: Partial<CategoryFormValues>;
@@ -145,7 +145,11 @@ export function CategoryForm({
                   },
                 ]}
               >
-                <Text style={styles.glyph}>{getCategoryGlyph(item)}</Text>
+                <Ionicons
+                  name={getCategoryIconName(item)}
+                  size={20}
+                  color={selected ? theme.colors.onPrimary : theme.colors.text}
+                />
               </Pressable>
             );
           })}
@@ -201,9 +205,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 18,
   },
   actions: {
     flexDirection: 'row',

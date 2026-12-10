@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -7,7 +8,7 @@ import { SummaryCard } from '@/components/common/SummaryCard';
 import { useTheme } from '@/hooks/useTheme';
 import type { RecurringBill } from '@/types';
 import { formatShortDate } from '@/utils/date';
-import { formatFrequencyLabel, getCategoryGlyph } from '@/utils/formatters';
+import { formatFrequencyLabel, getCategoryIconName } from '@/utils/formatters';
 
 export interface BillCardProps {
   bill: RecurringBill;
@@ -36,7 +37,11 @@ export function BillCard({
             { backgroundColor: theme.colors.soft, borderRadius: theme.radius.sm },
           ]}
         >
-          <Text style={styles.glyph}>{getCategoryGlyph(bill.category?.icon ?? 'bolt')}</Text>
+          <Ionicons
+            name={getCategoryIconName(bill.category?.icon ?? 'bolt')}
+            size={20}
+            color={bill.category?.color ?? theme.colors.text}
+          />
         </View>
 
         <View style={styles.meta}>
@@ -81,9 +86,6 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 18,
   },
   meta: {
     flex: 1,

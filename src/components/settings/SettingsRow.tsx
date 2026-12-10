@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -9,12 +10,14 @@ import {
 } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import type { AppIconName } from '@/utils/formatters';
 
 export interface SettingsRowProps {
   title: string;
   subtitle?: string;
   valueText?: string;
   icon?: React.ReactNode;
+  iconName?: AppIconName;
   glyph?: string;
   showChevron?: boolean;
   switchValue?: boolean;
@@ -26,14 +29,15 @@ export interface SettingsRowProps {
 }
 
 /**
- * Settings row supporting navigation chevrons, value labels, destructive actions,
- * and a 44x26 gold/navy toggle switch (docs/DESIGN.md Section 6.9).
+ * Settings row supporting centered vector icons, navigation chevrons, value labels,
+ * destructive actions, and a 44x26 gold/navy toggle switch (docs/DESIGN.md Section 6.9).
  */
 export function SettingsRow({
   title,
   subtitle,
   valueText,
   icon,
+  iconName,
   glyph,
   showChevron = false,
   switchValue,
@@ -55,6 +59,7 @@ export function SettingsRow({
   };
 
   const isInteractive = hasSwitch || Boolean(onPress);
+  const iconColor = destructive ? theme.colors.dangerText : theme.colors.text;
 
   return (
     <Pressable
@@ -66,7 +71,7 @@ export function SettingsRow({
       style={({ pressed }) => [
         styles.row,
         {
-          minHeight: 54,
+          minHeight: 56,
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.md,
           borderBottomColor: theme.colors.line,
@@ -76,7 +81,7 @@ export function SettingsRow({
         style,
       ]}
     >
-      {(icon || glyph) ? (
+      {(icon || iconName || glyph) ? (
         <View
           style={[
             styles.iconChip,
@@ -86,7 +91,12 @@ export function SettingsRow({
             },
           ]}
         >
-          {icon ?? <Text style={styles.glyph}>{glyph}</Text>}
+          {icon ??
+            (iconName ? (
+              <Ionicons name={iconName} size={18} color={iconColor} />
+            ) : (
+              <Text style={styles.glyph}>{glyph}</Text>
+            ))}
         </View>
       ) : null}
 
@@ -145,7 +155,7 @@ export function SettingsRow({
           />
         </View>
       ) : showChevron ? (
-        <Text style={[styles.chevron, { color: theme.colors.textMuted }]}>›</Text>
+        <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
       ) : null}
     </Pressable>
   );
@@ -158,8 +168,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   iconChip: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -171,10 +181,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   title: {
-    fontWeight: '600',
-  },
-  chevron: {
-    fontSize: 20,
     fontWeight: '600',
   },
   switchTrack: {
