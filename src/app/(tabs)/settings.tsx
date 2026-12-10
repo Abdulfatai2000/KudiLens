@@ -1,0 +1,1 @@
+import React from 'react'; import { SettingsScreen } from '@/screens/AppScreens'; export default SettingsScreen;
