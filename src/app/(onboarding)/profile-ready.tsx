@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -126,7 +127,7 @@ export default function ProfileReadyScreen() {
                 },
               ]}
             >
-              <Text style={styles.readyCheck}>✓</Text>
+              <Ionicons name="checkmark" size={16} color="#FFFFFF" />
             </View>
           </Animated.View>
 
@@ -293,11 +294,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  readyCheck: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
   },
   copyBlock: {
     alignItems: 'center',

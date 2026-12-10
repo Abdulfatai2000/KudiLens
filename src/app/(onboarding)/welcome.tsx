@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -68,7 +69,12 @@ export default function WelcomeScreen() {
                 { backgroundColor: theme.colors.primary },
               ]}
             />
-            <Text style={styles.walletGlyph}>👛</Text>
+            <Ionicons
+              name="wallet-outline"
+              size={38}
+              color="#FFFFFF"
+              style={styles.walletIcon}
+            />
           </View>
 
           <View
@@ -125,9 +131,11 @@ export default function WelcomeScreen() {
                   { backgroundColor: theme.colors.successBg },
                 ]}
               >
-                <Text style={[styles.checkGlyph, { color: theme.colors.success }]}>
-                  ✓
-                </Text>
+                <Ionicons
+                  name="checkmark"
+                  size={15}
+                  color={theme.colors.success}
+                />
               </View>
               <Text
                 maxFontSizeMultiplier={1.3}
@@ -145,16 +153,23 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Text
-          maxFontSizeMultiplier={1.3}
-          style={[
-            theme.typography.caption,
-            styles.privacyHint,
-            { color: theme.colors.textMuted },
-          ]}
-        >
-          🔒 100% offline storage · No account needed
-        </Text>
+        <View style={styles.privacyRow}>
+          <Ionicons
+            name="lock-closed-outline"
+            size={14}
+            color={theme.colors.textMuted}
+          />
+          <Text
+            maxFontSizeMultiplier={1.3}
+            style={[
+              theme.typography.caption,
+              styles.privacyHint,
+              { color: theme.colors.textMuted },
+            ]}
+          >
+            100% offline storage · No account needed
+          </Text>
+        </View>
         <PrimaryButton
           label="Get Started  →"
           onPress={() => router.push('/(onboarding)/profile-setup')}
@@ -211,9 +226,8 @@ const styles = StyleSheet.create({
     height: 16,
     opacity: 0.9,
   },
-  walletGlyph: {
-    fontSize: 40,
-    marginTop: 8,
+  walletIcon: {
+    marginTop: 10,
   },
   nairaBadge: {
     position: 'absolute',
@@ -263,10 +277,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkGlyph: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
   pointText: {
     fontWeight: '600',
     flex: 1,
@@ -274,6 +284,12 @@ const styles = StyleSheet.create({
   footer: {
     gap: 12,
     paddingTop: 12,
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   privacyHint: {
     textAlign: 'center',
