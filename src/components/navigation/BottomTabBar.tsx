@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 
 import { MAIN_TABS } from '@/constants/navigation';
 import { useTheme } from '@/hooks/useTheme';
@@ -51,7 +52,7 @@ export function BottomTabBar({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Add expense"
-                onPress={onPressAdd ?? (() => onSelectTab('add-expense'))}
+                onPress={onPressAdd ?? (() => router.push('/(tabs)/add-expense'))}
                 style={({ pressed }) => [
                   styles.fab,
                   theme.shadows.fab,
@@ -78,10 +79,10 @@ export function BottomTabBar({
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={tab.label}
-            onPress={() => onSelectTab(tab.name)}
+            onPress={() => { onSelectTab(tab.name); router.push(tab.name === 'index' ? '/(tabs)' : `/(tabs)/${tab.name}` as any); }}
             style={({ pressed }) => [
               styles.tabItem,
-              { opacity: pressed ? 0.7 : 1 },
+              { opacity: pressed ? 0.72 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] },
             ]}
           >
             <Text style={[styles.tabIcon, { color }]}>{TAB_ICONS[tab.name]}</Text>
