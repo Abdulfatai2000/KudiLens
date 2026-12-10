@@ -1,0 +1,1 @@
+import React from 'react'; import { HistoryScreen } from '@/screens/AppScreens'; export default HistoryScreen;
