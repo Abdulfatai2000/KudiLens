@@ -56,7 +56,8 @@ export function PrimaryButton({
           backgroundColor:
             pressed && !isDisabled ? theme.colors.primaryPressed : theme.colors.primary,
           borderRadius: theme.radius.md,
-          opacity: isDisabled ? 0.4 : 1,
+          opacity: isDisabled ? 0.4 : pressed ? 0.92 : 1,
+        transform: [{ scale: pressed && !isDisabled ? 0.97 : 1 }],
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
           paddingHorizontal: theme.spacing.lg,
         },
