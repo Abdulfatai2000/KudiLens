@@ -1,0 +1,1 @@
+import React from 'react'; import { BudgetsScreen } from '@/screens/AppScreens'; export default BudgetsScreen;
