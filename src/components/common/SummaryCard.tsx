@@ -116,7 +116,7 @@ export function SummaryCard({
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => [cardStyle, pressed && { opacity: 0.88 }]}
+        style={({ pressed }) => [cardStyle, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }]}
       >
         {content}
       </Pressable>
