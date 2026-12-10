@@ -175,9 +175,9 @@ KudiLens/
 │   │   └── ThemeProvider.tsx
 │   ├── database/
 │   │   ├── migrations/
-│   │   │   └── .gitkeep
+│   │   │   └── 001_initial.ts
 │   │   ├── seed/
-│   │   │   └── .gitkeep
+│   │   │   └── defaultCategories.ts
 │   │   ├── database.ts
 │   │   ├── index.ts
 │   │   └── schema.ts
