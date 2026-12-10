@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -43,7 +44,7 @@ export function ErrorState({
           { backgroundColor: theme.colors.dangerBg, borderRadius: theme.radius.pill },
         ]}
       >
-        <Text style={[styles.badgeText, { color: theme.colors.dangerText }]}>!</Text>
+        <Ionicons name="alert-circle" size={24} color={theme.colors.dangerText} />
       </View>
 
       <Text
@@ -84,14 +85,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badge: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  badgeText: {
-    fontSize: 20,
-    fontWeight: '800',
   },
   centered: {
     textAlign: 'center',

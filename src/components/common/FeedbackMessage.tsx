@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import {
   Pressable,
@@ -9,6 +10,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import type { AppIconName } from '@/utils/formatters';
 
 export interface FeedbackMessageProps {
   message: string;
@@ -19,16 +21,19 @@ export interface FeedbackMessageProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const VARIANT_GLYPHS: Record<NonNullable<FeedbackMessageProps['variant']>, string> = {
-  info: '🔒',
-  warning: '⚠️',
-  success: '✓',
-  danger: '!',
+const VARIANT_ICONS: Record<
+  NonNullable<FeedbackMessageProps['variant']>,
+  AppIconName
+> = {
+  info: 'lock-closed-outline',
+  warning: 'warning-outline',
+  success: 'checkmark-circle',
+  danger: 'alert-circle',
 };
 
 /**
  * Notice and feedback banner (docs/DESIGN.md Section 6.10).
- * Always pairs color with a leading icon/symbol.
+ * Always pairs color with a centered vector icon.
  */
 export function FeedbackMessage({
   message,
@@ -44,12 +49,12 @@ export function FeedbackMessage({
     info: {
       bg: theme.colors.warningBg,
       border: theme.colors.primary,
-      iconColor: theme.colors.text,
+      iconColor: theme.isDark ? theme.colors.primary : theme.brand.navy900,
     },
     warning: {
       bg: theme.colors.warningBg,
       border: theme.colors.primary,
-      iconColor: theme.colors.text,
+      iconColor: theme.isDark ? theme.colors.primary : theme.brand.navy900,
     },
     success: {
       bg: theme.colors.successBg,
@@ -79,9 +84,11 @@ export function FeedbackMessage({
     >
       <View style={styles.iconWrap}>
         {icon ?? (
-          <Text style={[styles.glyph, { color: paletteMap.iconColor }]}>
-            {VARIANT_GLYPHS[variant]}
-          </Text>
+          <Ionicons
+            name={VARIANT_ICONS[variant]}
+            size={18}
+            color={paletteMap.iconColor}
+          />
         )}
       </View>
 
@@ -109,7 +116,7 @@ export function FeedbackMessage({
           onPress={onDismiss}
           style={styles.dismissButton}
         >
-          <Text style={[styles.dismissText, { color: theme.colors.textMuted }]}>✕</Text>
+          <Ionicons name="close" size={16} color={theme.colors.textMuted} />
         </Pressable>
       ) : null}
     </View>
@@ -125,12 +132,9 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 15,
-    fontWeight: '700',
   },
   textWrap: {
     flex: 1,
@@ -140,13 +144,9 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   dismissButton: {
-    minWidth: 32,
-    minHeight: 32,
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dismissText: {
-    fontSize: 14,
-    fontWeight: '700',
   },
 });

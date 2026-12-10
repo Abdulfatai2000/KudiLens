@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MAIN_TABS } from '@/constants/navigation';
 import { useTheme } from '@/hooks/useTheme';
 import type { TabRouteName } from '@/types';
+import type { AppIconName } from '@/utils/formatters';
 
 export interface BottomTabBarProps {
   activeTab: TabRouteName;
@@ -12,17 +14,20 @@ export interface BottomTabBarProps {
   onPressAdd?: () => void;
 }
 
-const TAB_ICONS: Record<TabRouteName, string> = {
-  index: '⌂',
-  history: '◷',
-  'add-expense': '+',
-  budgets: '◔',
-  settings: '⚙',
+const TAB_ICONS: Record<
+  Exclude<TabRouteName, 'add-expense'>,
+  { active: AppIconName; inactive: AppIconName }
+> = {
+  index: { active: 'home', inactive: 'home-outline' },
+  history: { active: 'time', inactive: 'time-outline' },
+  budgets: { active: 'pie-chart', inactive: 'pie-chart-outline' },
+  settings: { active: 'settings', inactive: 'settings-outline' },
 };
 
 /**
- * 5-slot Bottom Tab Bar matching docs/DESIGN.md Section 6.8:
+ * 5-slot Bottom Tab Bar matching docs/DESIGN.md Section 6.8 & Section 8:
  * Home, History, raised center gold [+] button, Budgets, Settings.
+ * Active tabs render filled icons; inactive tabs render outline icons.
  */
 export function BottomTabBar({
   activeTab,
@@ -31,6 +36,7 @@ export function BottomTabBar({
 }: BottomTabBarProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 8);
 
   return (
     <View
@@ -39,8 +45,8 @@ export function BottomTabBar({
         {
           backgroundColor: theme.colors.card,
           borderTopColor: theme.colors.line,
-          paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
-          minHeight: theme.spacing.tabBarHeight + insets.bottom,
+          paddingBottom: bottomPadding,
+          height: theme.spacing.tabBarHeight + bottomPadding,
         },
       ]}
     >
@@ -59,17 +65,24 @@ export function BottomTabBar({
                     backgroundColor: pressed
                       ? theme.colors.primaryPressed
                       : theme.colors.primary,
+                    borderColor: theme.colors.card,
                     borderRadius: theme.radius.pill,
+                    transform: [{ scale: pressed ? 0.94 : 1 }],
                   },
                 ]}
               >
-                <Text style={[styles.fabGlyph, { color: theme.colors.onPrimary }]}>+</Text>
+                <Ionicons
+                  name="add"
+                  size={28}
+                  color={theme.colors.onPrimary}
+                />
               </Pressable>
             </View>
           );
         }
 
         const isActive = activeTab === tab.name;
+        const iconPair = TAB_ICONS[tab.name as Exclude<TabRouteName, 'add-expense'>];
         const color = isActive ? theme.colors.text : theme.colors.textMuted;
 
         return (
@@ -81,10 +94,19 @@ export function BottomTabBar({
             onPress={() => onSelectTab(tab.name)}
             style={({ pressed }) => [
               styles.tabItem,
-              { opacity: pressed ? 0.7 : 1 },
+              {
+                opacity: pressed ? 0.72 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
             ]}
           >
-            <Text style={[styles.tabIcon, { color }]}>{TAB_ICONS[tab.name]}</Text>
+            <View style={styles.iconBox}>
+              <Ionicons
+                name={isActive ? iconPair.active : iconPair.inactive}
+                size={22}
+                color={color}
+              />
+            </View>
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={1.2}
@@ -109,25 +131,28 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     borderTopWidth: 1,
     paddingTop: 6,
     paddingHorizontal: 8,
   },
   tabItem: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
   },
-  tabIcon: {
-    fontSize: 18,
-    lineHeight: 20,
+  iconBox: {
+    width: 26,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tabLabel: {
     fontSize: 11,
     lineHeight: 14,
+    textAlign: 'center',
   },
   centerSlot: {
     flex: 1,
@@ -135,15 +160,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   fab: {
-    width: 52,
-    height: 52,
-    marginTop: -18,
+    width: 54,
+    height: 54,
+    marginTop: -22,
+    borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fabGlyph: {
-    fontSize: 28,
-    fontWeight: '700',
-    lineHeight: 30,
   },
 });

@@ -1,13 +1,16 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
+import type { AppIconName } from '@/utils/formatters';
 import { PrimaryButton } from './PrimaryButton';
 
 export interface EmptyStateProps {
   title?: string;
   message: string;
   icon?: React.ReactNode;
+  iconName?: AppIconName;
   actionLabel?: string;
   onAction?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -20,6 +23,7 @@ export function EmptyState({
   title,
   message,
   icon,
+  iconName = 'wallet-outline',
   actionLabel,
   onAction,
   style,
@@ -40,7 +44,7 @@ export function EmptyState({
           { backgroundColor: theme.colors.soft, borderRadius: theme.radius.pill },
         ]}
       >
-        {icon ?? <Text style={styles.defaultGlyph}>💳</Text>}
+        {icon ?? <Ionicons name={iconName} size={28} color={theme.colors.textMuted} />}
       </View>
 
       {title ? (
@@ -86,9 +90,6 @@ const styles = StyleSheet.create({
     height: 64,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  defaultGlyph: {
-    fontSize: 28,
   },
   centeredText: {
     textAlign: 'center',

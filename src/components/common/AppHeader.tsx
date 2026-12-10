@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -31,26 +32,28 @@ export function AppHeader({
 
   return (
     <View style={[styles.container, { paddingVertical: theme.spacing.md }, style]}>
-      <View style={styles.sideSlot}>
-        {leftSlot ??
-          (showBack ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              onPress={onBackPress}
-              style={({ pressed }) => [
-                styles.iconButton,
-                {
-                  backgroundColor: theme.colors.soft,
-                  borderRadius: theme.radius.pill,
-                  opacity: pressed ? 0.75 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.backGlyph, { color: theme.colors.text }]}>←</Text>
-            </Pressable>
-          ) : null)}
-      </View>
+      {leftSlot || showBack || centerTitle ? (
+        <View style={styles.sideSlot}>
+          {leftSlot ??
+            (showBack ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+                onPress={onBackPress}
+                style={({ pressed }) => [
+                  styles.iconButton,
+                  {
+                    backgroundColor: theme.colors.soft,
+                    borderRadius: theme.radius.pill,
+                    opacity: pressed ? 0.75 : 1,
+                  },
+                ]}
+              >
+                <Ionicons name="arrow-back" size={20} color={theme.colors.text} />
+              </Pressable>
+            ) : null)}
+        </View>
+      ) : null}
 
       <View style={[styles.titleWrapper, centerTitle && styles.titleCentered]}>
         <Text
@@ -71,7 +74,9 @@ export function AppHeader({
         ) : null}
       </View>
 
-      <View style={[styles.sideSlot, styles.rightAligned]}>{rightSlot}</View>
+      {rightSlot || centerTitle ? (
+        <View style={[styles.sideSlot, styles.rightAligned]}>{rightSlot}</View>
+      ) : null}
     </View>
   );
 }
@@ -82,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 52,
-    gap: 8,
+    gap: 10,
   },
   sideSlot: {
     minWidth: 44,
@@ -97,10 +102,6 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  backGlyph: {
-    fontSize: 20,
-    fontWeight: '700',
   },
   titleWrapper: {
     flex: 1,
