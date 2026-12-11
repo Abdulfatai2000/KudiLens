@@ -32,6 +32,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow KudiLens to unlock your finances with Face ID or fingerprint."
+        }
       ]
     ],
     "experiments": {
