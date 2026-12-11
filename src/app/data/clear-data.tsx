@@ -9,6 +9,7 @@ import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { SecondaryButton } from '@/components/common/SecondaryButton';
 import { SummaryCard } from '@/components/common/SummaryCard';
 import { useDatabase } from '@/context/DatabaseProvider';
+import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 
 /**
@@ -17,6 +18,7 @@ import { useTheme } from '@/hooks/useTheme';
 export default function ClearDataScreen() {
   const { theme } = useTheme();
   const { clearAllData } = useDatabase();
+  const { resetAuth } = useAuth();
 
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -27,6 +29,7 @@ export default function ClearDataScreen() {
     setClearing(true);
     try {
       await clearAllData();
+      resetAuth();
       setConfirmVisible(false);
       router.replace('/(onboarding)/welcome');
     } catch (err) {

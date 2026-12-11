@@ -14,6 +14,7 @@ import { loadBillsStore } from '@/store/bill.store';
 import { loadBudgetsStore } from '@/store/budget.store';
 import { loadCategoriesStore } from '@/store/category.store';
 import { loadExpensesStore } from '@/store/expense.store';
+import { onboardingDraftStore } from '@/store/onboardingDraft.store';
 import { loadProfileStore, profileStore } from '@/store/profile.store';
 import { loadSettingsStore } from '@/store/settings.store';
 import type { ThemeMode } from '@/types';
@@ -89,6 +90,7 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
   const clearAllData = useCallback(async () => {
     await resetDatabaseData();
     await settingsRepository.clearStoredSettings();
+    onboardingDraftStore.clear();
     await hydrateStores();
     setInitialTheme('system');
     emitDataChange();

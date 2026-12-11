@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { SaveProfileInput } from '@/repositories/profile.repository';
+import type {
+  SaveProfileInput,
+  UpdateProfilePatch,
+} from '@/repositories/profile.repository';
 import {
   loadProfileStore,
   profileStore,
@@ -8,7 +11,6 @@ import {
   updateProfileAction,
   type ProfileStoreState,
 } from '@/store/profile.store';
-import type { UserProfile } from '@/types';
 
 export function useProfile() {
   const [state, setState] = useState<ProfileStoreState>(() =>
@@ -29,12 +31,9 @@ export function useProfile() {
     return saveProfileAction(input);
   }, []);
 
-  const updateProfile = useCallback(
-    async (patch: Partial<Omit<UserProfile, 'id' | 'createdAt'>>) => {
-      return updateProfileAction(patch);
-    },
-    []
-  );
+  const updateProfile = useCallback(async (patch: UpdateProfilePatch) => {
+    return updateProfileAction(patch);
+  }, []);
 
   return {
     ...state,

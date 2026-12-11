@@ -13,8 +13,11 @@ import { FeedbackMessage } from '@/components/common/FeedbackMessage';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { SummaryCard } from '@/components/common/SummaryCard';
+import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useTheme } from '@/hooks/useTheme';
+import { normalizeSecurityAnswer, securityService } from '@/services/security.service';
+import { onboardingDraftStore } from '@/store/onboardingDraft.store';
 import { formatNaira } from '@/utils/currency';
 import { getInitials } from '@/utils/formatters';
 
@@ -24,6 +27,7 @@ import { getInitials } from '@/utils/formatters';
 export default function ProfileReadyScreen() {
   const { theme, mode } = useTheme();
   const { saveProfile } = useProfile();
+  const { lockApp } = useAuth();
   const reducedMotion = useReducedMotion();
 
   const params = useLocalSearchParams<{
@@ -36,18 +40,40 @@ export default function ProfileReadyScreen() {
   const dailyLimitKobo =
     Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 500000;
 
+  const securityDraft = onboardingDraftStore.getSecurityDraft();
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFinish = async () => {
+    if (!securityDraft) {
+      setError('Please go back and set your password and security question first.');
+      return;
+    }
+
     setError(null);
     setSaving(true);
     try {
+      const [passwordHash, securityAnswerHash] = await Promise.all([
+        securityService.hashSecret(securityDraft.password),
+        securityService.hashSecret(
+          normalizeSecurityAnswer(securityDraft.securityAnswer)
+        ),
+      ]);
+
       await saveProfile({
         firstName,
         dailyLimitKobo,
         theme: mode,
+        passwordHash,
+        securityQuestion: securityDraft.securityQuestion,
+        securityAnswerHash,
+        biometricEnabled: false,
+        biometricPrompted: false,
       });
+
+      onboardingDraftStore.clear();
+      lockApp({ justRegistered: true });
       router.replace('/(tabs)');
     } catch (err) {
       setError(
@@ -149,7 +175,7 @@ export default function ProfileReadyScreen() {
                 { color: theme.colors.textMuted },
               ]}
             >
-              Your local KudiLens profile is ready. Start logging expenses offline anytime.
+              Your local KudiLens account is ready. Sign in with your password on the next step.
             </Text>
           </Animated.View>
         </View>
@@ -208,6 +234,30 @@ export default function ProfileReadyScreen() {
             </Text>
           </View>
 
+          <View
+            style={[
+              styles.summaryRow,
+              {
+                borderBottomColor: theme.colors.line,
+                borderBottomWidth: 1,
+                paddingVertical: theme.spacing.md,
+              },
+            ]}
+          >
+            <Text
+              maxFontSizeMultiplier={1.3}
+              style={[theme.typography.caption, { color: theme.colors.textMuted }]}
+            >
+              App Lock &amp; Recovery
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.3}
+              style={[theme.typography.caption, styles.bold, { color: theme.colors.success }]}
+            >
+              {securityDraft ? 'Password + Question Ready' : 'Not configured'}
+            </Text>
+          </View>
+
           <View style={[styles.summaryRow, { paddingTop: theme.spacing.md }]}>
             <Text
               maxFontSizeMultiplier={1.3}
@@ -226,7 +276,7 @@ export default function ProfileReadyScreen() {
 
         <FeedbackMessage
           variant="info"
-          message="Your data stays on this phone. You can update your name or daily limit anytime in Settings."
+          message="For your financial safety, KudiLens will ask for your password (or fingerprint) whenever you sign in or return to the app."
           style={{ marginTop: theme.spacing.lg }}
         />
 
@@ -241,7 +291,7 @@ export default function ProfileReadyScreen() {
 
       <View style={styles.footer}>
         <PrimaryButton
-          label="Continue  →"
+          label="Save & Continue to Sign In  →"
           loading={saving}
           onPress={() => {
             void handleFinish();
@@ -313,9 +363,8 @@ const styles = StyleSheet.create({
   },
   summaryRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    alignItems: 'center',
   },
   bold: {
     fontWeight: '700',

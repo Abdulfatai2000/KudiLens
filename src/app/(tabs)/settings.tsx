@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { ProfileCard } from '@/components/settings/ProfileCard';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
+import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -24,9 +25,11 @@ import { formatNaira } from '@/utils/currency';
 export default function SettingsScreen() {
   const { theme } = useTheme();
   const { profile } = useProfile();
+  const { lockApp, runBiometricAuth } = useAuth();
   const [settings, setSettings] = useState<SettingsStoreState>(() =>
     settingsStore.getState()
   );
+  const [biometricMessage, setBiometricMessage] = useState<string | null>(null);
 
   useEffect(() => {
     return settingsStore.subscribe(() => {
@@ -37,6 +40,27 @@ export default function SettingsScreen() {
   const reminderEnabled = profile?.reminderEnabled ?? settings.reminderEnabled;
   const reminderTime = profile?.reminderTime ?? settings.reminderTime;
   const biometricEnabled = profile?.biometricEnabled ?? settings.biometricEnabled;
+
+  const handleToggleBiometric = async (next: boolean) => {
+    setBiometricMessage(null);
+    if (!next) {
+      await setBiometricSettingAction(false, true);
+      return;
+    }
+
+    const result = await runBiometricAuth(
+      'Confirm your fingerprint to activate biometric lock'
+    );
+    if (result.success) {
+      await setBiometricSettingAction(true, true);
+      return;
+    }
+
+    setBiometricMessage(
+      result.error ??
+        'Could not activate fingerprint on this device. Password lock remains active.'
+    );
+  };
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.page}>
@@ -65,6 +89,14 @@ export default function SettingsScreen() {
         <ThemeSelector />
       </View>
 
+      {biometricMessage ? (
+        <FeedbackMessage
+          variant="warning"
+          message={biometricMessage}
+          onDismiss={() => setBiometricMessage(null)}
+        />
+      ) : null}
+
       <SettingsSection title="PREFERENCES">
         <SettingsRow
           title="Edit Profile & Daily Limit"
@@ -91,14 +123,29 @@ export default function SettingsScreen() {
           onPress={() => router.push('/categories')}
         />
         <SettingsRow
-          title="Biometric Lock"
-          subtitle="Require device unlock on open"
+          title="Password & Security Question"
+          subtitle="Change password or update recovery question"
+          iconName="key-outline"
+          valueText={profile?.hasPassword ? 'Active' : 'Set up'}
+          showChevron
+          onPress={() => router.push('/preferences/security' as Href)}
+        />
+        <SettingsRow
+          title="Biometric Lock (Fingerprint)"
+          subtitle="Use fingerprint alongside your password"
           iconName="finger-print-outline"
           switchValue={biometricEnabled}
           onSwitchChange={(next) => {
-            void setBiometricSettingAction(next);
+            void handleToggleBiometric(next);
           }}
+        />
+        <SettingsRow
+          title="Lock KudiLens Now"
+          subtitle="Require password or fingerprint immediately"
+          iconName="lock-closed-outline"
+          showChevron
           showDivider={false}
+          onPress={() => lockApp()}
         />
       </SettingsSection>
 

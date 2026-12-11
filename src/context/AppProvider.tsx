@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import { setThemeSettingAction } from '@/store/settings.store';
 import type { ThemeMode } from '@/types';
+import { AuthProvider } from './AuthProvider';
 import { DatabaseProvider, useDatabase } from './DatabaseProvider';
 import { ThemeProvider } from './ThemeProvider';
 
@@ -37,7 +38,9 @@ export function AppProvider({ children }: AppProviderProps) {
     <SafeAreaProvider>
       <DatabaseProvider>
         <ThemeProvider onModeChange={handleModeChange}>
-          <ThemeSynchronizer>{children}</ThemeSynchronizer>
+          <AuthProvider>
+            <ThemeSynchronizer>{children}</ThemeSynchronizer>
+          </AuthProvider>
         </ThemeProvider>
       </DatabaseProvider>
     </SafeAreaProvider>
