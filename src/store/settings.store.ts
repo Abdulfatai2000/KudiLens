@@ -49,7 +49,17 @@ export async function updateReminderSettingAction(
   }));
 }
 
-export async function setBiometricSettingAction(enabled: boolean): Promise<void> {
-  await updateProfileAction({ biometricEnabled: enabled });
+export async function setBiometricSettingAction(
+  enabled: boolean,
+  prompted?: boolean
+): Promise<void> {
+  await updateProfileAction({
+    biometricEnabled: enabled,
+    ...(prompted !== undefined ? { biometricPrompted: prompted } : {}),
+  });
   settingsStore.setState((prev) => ({ ...prev, biometricEnabled: enabled }));
+}
+
+export async function markBiometricPromptedAction(): Promise<void> {
+  await updateProfileAction({ biometricPrompted: true });
 }

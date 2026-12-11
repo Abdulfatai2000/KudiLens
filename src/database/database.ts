@@ -1,11 +1,14 @@
 import * as SQLite from 'expo-sqlite';
 
-import { MIGRATIONS } from './migrations/001_initial';
+import { MIGRATIONS as INITIAL_MIGRATIONS } from './migrations/001_initial';
+import { migration002AddProfileSecurity } from './migrations/002_add_profile_security';
 import { DATABASE_NAME } from './schema';
 import { seedDefaultCategories } from './seed/defaultCategories';
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
 let initPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+const ALL_MIGRATIONS = [...INITIAL_MIGRATIONS, migration002AddProfileSecurity];
 
 async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA foreign_keys = ON;');
@@ -21,7 +24,7 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
   );
   const applied = new Set(appliedRows.map((row) => row.version));
 
-  for (const migration of MIGRATIONS) {
+  for (const migration of ALL_MIGRATIONS) {
     if (!applied.has(migration.version)) {
       await migration.up(db);
       await db.runAsync(

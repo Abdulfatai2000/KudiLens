@@ -1,4 +1,8 @@
-import { profileRepository, type SaveProfileInput } from '@/repositories/profile.repository';
+import {
+  profileRepository,
+  type SaveProfileInput,
+  type UpdateProfilePatch,
+} from '@/repositories/profile.repository';
 import { settingsRepository } from '@/repositories/settings.repository';
 import type { UserProfile } from '@/types';
 import { ReactiveStore, emitDataChange } from './index';
@@ -55,7 +59,7 @@ export async function saveProfileAction(
 }
 
 export async function updateProfileAction(
-  patch: Partial<Omit<UserProfile, 'id' | 'createdAt'>>
+  patch: UpdateProfilePatch
 ): Promise<UserProfile | null> {
   const updated = await profileRepository.updateProfile(patch);
   profileStore.setState((prev) => ({

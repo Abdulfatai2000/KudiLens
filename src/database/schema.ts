@@ -1,5 +1,5 @@
 export const DATABASE_NAME = 'kudilens.db';
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const TABLE_NAMES = {
   migrations: 'schema_migrations',
@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS profile (
   reminder_enabled INTEGER NOT NULL DEFAULT 0,
   reminder_time TEXT NOT NULL DEFAULT '20:00',
   biometric_enabled INTEGER NOT NULL DEFAULT 0,
+  password_hash TEXT,
+  security_question TEXT,
+  security_answer_hash TEXT,
+  biometric_prompted INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 

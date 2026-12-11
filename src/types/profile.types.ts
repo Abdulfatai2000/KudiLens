@@ -8,5 +8,8 @@ export interface UserProfile {
   reminderEnabled: boolean;
   reminderTime: string;
   biometricEnabled: boolean;
+  hasPassword: boolean;
+  securityQuestion: string | null;
+  biometricPrompted: boolean;
   createdAt: string;
 }
