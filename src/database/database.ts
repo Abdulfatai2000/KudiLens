@@ -1,16 +1,32 @@
-import * as SQLite from 'expo-sqlite';
+import type * as SQLiteNS from 'expo-sqlite';
 
 import { MIGRATIONS as INITIAL_MIGRATIONS } from './migrations/001_initial';
 import { migration002AddProfileSecurity } from './migrations/002_add_profile_security';
 import { DATABASE_NAME } from './schema';
 import { seedDefaultCategories } from './seed/defaultCategories';
 
-let dbInstance: SQLite.SQLiteDatabase | null = null;
-let initPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+let dbInstance: SQLiteNS.SQLiteDatabase | null = null;
+let initPromise: Promise<SQLiteNS.SQLiteDatabase> | null = null;
+
+function loadSQLiteModule(): typeof SQLiteNS {
+  try {
+    // Defer native module lookup so missing native binaries surface cleanly in DatabaseProvider
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-sqlite') as typeof SQLiteNS;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    if (detail.includes('ExpoSQLite')) {
+      throw new Error(
+        'SQLite native module (ExpoSQLite) is missing in this app binary. Please rebuild your development build (eas build --profile development) or open KudiLens in an SDK 58 compatible Expo Go / Web client.'
+      );
+    }
+    throw error;
+  }
+}
 
 const ALL_MIGRATIONS = [...INITIAL_MIGRATIONS, migration002AddProfileSecurity];
 
-async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
+async function runMigrations(db: SQLiteNS.SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA foreign_keys = ON;');
   await db.execAsync(
     `CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -39,13 +55,14 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
 /**
  * Opens and initializes the local SQLite database (idempotent across calls).
  */
-export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
+export async function initDatabase(): Promise<SQLiteNS.SQLiteDatabase> {
   if (dbInstance) {
     return dbInstance;
   }
 
   if (!initPromise) {
     initPromise = (async () => {
+      const SQLite = loadSQLiteModule();
       const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
       try {
         await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -68,7 +85,7 @@ export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
 /**
  * Returns the initialized SQLite database instance (initializes lazily if needed).
  */
-export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
+export async function getDatabase(): Promise<SQLiteNS.SQLiteDatabase> {
   return initDatabase();
 }
 

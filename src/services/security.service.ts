@@ -1,9 +1,27 @@
-import * as Crypto from 'expo-crypto';
-import * as LocalAuthentication from 'expo-local-authentication';
+import type * as CryptoNS from 'expo-crypto';
+import type * as LocalAuthNS from 'expo-local-authentication';
 import { Platform } from 'react-native';
 
 import { profileRepository } from '@/repositories/profile.repository';
 import { updateProfileAction } from '@/store/profile.store';
+
+function getCryptoModule(): typeof CryptoNS | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-crypto') as typeof CryptoNS;
+  } catch {
+    return null;
+  }
+}
+
+function getLocalAuthModule(): typeof LocalAuthNS | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-local-authentication') as typeof LocalAuthNS;
+  } catch {
+    return null;
+  }
+}
 
 export interface BiometricCapability {
   isSupported: boolean;
@@ -134,22 +152,30 @@ function sha256Fallback(message: string): string {
 
 async function digestSha256(value: string): Promise<string> {
   try {
-    return await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.SHA256,
-      value
-    );
+    const Crypto = getCryptoModule();
+    if (Crypto) {
+      return await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        value
+      );
+    }
   } catch {
-    return sha256Fallback(value);
+    // Fall back to pure-JS SHA-256 when native/WebCrypto hashing is unavailable.
   }
+  return sha256Fallback(value);
 }
 
 async function generateSalt(): Promise<string> {
   try {
-    const bytes = await Crypto.getRandomBytesAsync(16);
-    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    const Crypto = getCryptoModule();
+    if (Crypto) {
+      const bytes = await Crypto.getRandomBytesAsync(16);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
   } catch {
-    return `${Date.now().toString(16)}_${Math.random().toString(16).slice(2)}`;
+    // Fallback salt below
   }
+  return `${Date.now().toString(16)}_${Math.random().toString(16).slice(2)}`;
 }
 
 export function normalizeSecurityAnswer(answer: string): string {
@@ -198,6 +224,15 @@ export const securityService = {
     }
 
     try {
+      const LocalAuthentication = getLocalAuthModule();
+      if (!LocalAuthentication) {
+        return {
+          isSupported: false,
+          isEnrolled: false,
+          label: 'Fingerprint',
+        };
+      }
+
       const [hasHardware, isEnrolled, types] = await Promise.all([
         LocalAuthentication.hasHardwareAsync(),
         LocalAuthentication.isEnrolledAsync(),
@@ -244,6 +279,15 @@ export const securityService = {
     }
 
     try {
+      const LocalAuthentication = getLocalAuthModule();
+      if (!LocalAuthentication) {
+        return {
+          success: false,
+          error:
+            'Biometric native module is not available in this build. Please use your password.',
+        };
+      }
+
       const capability = await this.getBiometricCapability();
       if (!capability.isSupported) {
         return {
